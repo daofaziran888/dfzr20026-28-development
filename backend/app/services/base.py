@@ -64,11 +64,11 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+            return self._run_action(entry_id, action, remark)
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
@@ -86,6 +86,11 @@ class BaseModuleService:
         entry["status"] = target
         entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
+        if remark:
+            entry["remark"] = remark
+            if action in self.NEGATIVE_ACTIONS or target == self.STATUS_ORDER[-1]:
+                entry["撤回原因"] = remark
+                entry["撤回时间"] = __import__("time").strftime("%Y-%m-%d %H:%M:%S")
         return entry, f"{self.ENTITY}已{action}"
 
     def domain_snapshot(self) -> dict[str, Any]:

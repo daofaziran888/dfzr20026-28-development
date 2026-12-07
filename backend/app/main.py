@@ -12,6 +12,7 @@ from app.dispatch_feature import router as feature_router
 from app.dispatch_business import router as business_router
 from app.analysis import router as analysis_router
 from app.intake import router as intake_router
+from app.plan_coordination import register_routes as register_plan_coordination
 from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
@@ -44,5 +45,8 @@ app.include_router(feature_router)
 app.include_router(business_router)
 app.include_router(analysis_router)
 app.include_router(intake_router)
+# 计划受理协调（按计划受理、关联监察派单、承办落实、开工资格与交接）。
+# 必须在通用 /api/{module} 资源路由之前注册，避免固定前缀被动态路径抢先匹配。
+register_plan_coordination(app)
 for module in ROUTERS:
     app.include_router(module.router)
